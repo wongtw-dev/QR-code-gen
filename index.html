@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8cm QR Code Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Import standard QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <style>
+        /* Ensure the canvas doesn't overflow visually on small screens */
+        canvas {
+            max-width: 100%;
+            height: auto !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 font-sans text-gray-800">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-lg">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-blue-600 mb-2">Print-Ready QR Generator</h1>
+            <p class="text-sm text-gray-500">Generates a high-res QR code sized for 8cm x 8cm prints (300 DPI).</p>
+        </div>
+
+        <!-- Input Section -->
+        <div class="space-y-4">
+            <div>
+                <label for="urlInput" class="block text-sm font-medium text-gray-700 mb-1">Enter Website Link</label>
+                <input type="text" id="urlInput" placeholder="https://www.example.com" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all">
+            </div>
+            
+            <button onclick="generateQR()" 
+                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-colors shadow-md active:transform active:scale-95">
+                Generate QR Code
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultArea" class="hidden mt-8 flex flex-col items-center animate-fade-in">
+            <div class="mb-2 text-xs text-gray-400 font-mono">Preview (Scaled Down)</div>
+            
+            <!-- Canvas where the QR is drawn -->
+            <canvas id="qrCanvas"></canvas>
+            
+            <p id="dimensionsText" class="mt-2 text-xs text-gray-500"></p>
+
+            <a id="downloadLink" href="#" download="qr-code-8cm.png" 
+                class="mt-6 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition-colors shadow w-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Download Image</span>
+            </a>
+            
+            <div class="mt-4 p-3 bg-blue-50 rounded-lg text-xs text-blue-800 border border-blue-100 w-full">
+                <strong>Printing Tip:</strong> When you print the downloaded file, choose <strong>"Actual Size"</strong> or <strong>"100% Scale"</strong> in your printer settings to ensure it remains exactly 8cm.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateQR() {
+            const url = document.getElementById('urlInput').value.trim();
+            const canvas = document.getElementById('qrCanvas');
+            const resultArea = document.getElementById('resultArea');
+            const downloadLink = document.getElementById('downloadLink');
+            const dimensionsText = document.getElementById('dimensionsText');
+
+            if (!url) {
+                alert("Please enter a valid URL");
+                return;
+            }
+
+            // --- CALCULATION LOGIC ---
+            // 8cm at 300 DPI (standard print resolution)
+            // Formula: (Centimeters / 2.54) * DPI
+            const sizeCm = 8;
+            const dpi = 300;
+            const targetPixels = Math.round((sizeCm / 2.54) * dpi); // ~945 pixels
+
+            // Generate QR Code
+            QRCode.toCanvas(canvas, url, {
+                width: targetPixels,
+                margin: 2,
+                errorCorrectionLevel: 'H', // High error correction for print safety
+                color: {
+                    dark: "#000000",
+                    light: "#ffffff"
+                }
+            }, function (error) {
+                if (error) {
+                    console.error(error);
+                    alert("Error generating QR code.");
+                } else {
+                    // Show results
+                    resultArea.classList.remove('hidden');
+                    
+                    // Update Text
+                    dimensionsText.innerText = `Original Resolution: ${targetPixels}x${targetPixels}px (${sizeCm}cm @ ${dpi} DPI)`;
+
+                    // Prepare Download
+                    // Convert canvas to data URL (PNG format)
+                    const dataUrl = canvas.toDataURL("image/png");
+                    downloadLink.href = dataUrl;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
